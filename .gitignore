@@ -1,0 +1,36 @@
+# Dados brutos e arquivos grandes (não versionar)
+data/
+
+# Saídas geradas pelo pipeline
+outputs/
+
+# Python / caches / ambientes virtuais
+__pycache__/
+
+.Python
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Notebooks Jupyter
+.ipynb_checkpoints/
+
+# Variáveis de ambiente e segredos
+.env
+.env.*
+
+# IDEs e editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
