@@ -1,5 +1,5 @@
 # Dados brutos e arquivos grandes (não versionar)
-data/
+data/tables/
 
 # Saídas geradas pelo pipeline
 outputs/
