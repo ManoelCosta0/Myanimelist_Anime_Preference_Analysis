@@ -1,0 +1,19 @@
+=== USERS (users_filtered.csv) ===
+Total de registros: 116,133
+Total de colunas: 17
+Valores ausentes: {'username': 1, 'location': 6, 'access_rank': 116133}
+Distribuição de gênero: {'Male': 75540, 'Female': 39995, 'Non-Binary': 598}
+
+=== ANIME (anime_filtered.csv) ===
+Total de registros: 14,474
+Total de colunas: 31
+Valores ausentes: {'title_english': 8751, 'title_japanese': 34, 'title_synonyms': 5538, 'image_url': 96, 'rating': 542, 'rank': 1573, 'background': 13417, 'premiered': 10378, 'broadcast': 10203, 'producer': 6186, 'licensor': 11101, 'studio': 5930, 'genre': 64}
+Animes sem gênero narrativo: 128
+
+=== ANIMELISTS (animelists_filtered.csv) ===
+Total de registros: 35,802,006
+Total de colunas: 11
+Valores ausentes: {'username': 261, 'my_rewatching': 7769416, 'my_tags': 33443502}
+Distribuição de my_status: {'0': 170, '1': 1697590, '2': 22707296, '3': 1317156, '33': 3, '4': 1373343, '5': 4, '55': 1, '6': 8706443}
+Notas fora de [0, 10]: 0
+

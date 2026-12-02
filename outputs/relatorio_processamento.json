@@ -1,0 +1,33 @@
+{
+  "usuarios": {
+    "usuarios_brutos": 116133,
+    "removidos_username_ausente": 1,
+    "removidos_username_duplicado": 0,
+    "removidos_gender_ausente": 0,
+    "removidos_gender_fora_escopo": 0,
+    "usuarios_elegiveis": 116132
+  },
+  "animes": {
+    "animes_brutos": 14474,
+    "removidos_id_invalido": 0,
+    "removidos_id_duplicado": 0,
+    "removidos_sem_genero_narrativo": 64,
+    "animes_elegiveis": 14410,
+    "total_generos_narrativos": 43
+  },
+  "animelists": {
+    "registros_brutos_animelists": 35802006,
+    "removidos_campos_chave_ausentes": 261,
+    "removidos_usuario_sem_genero_valido": 0,
+    "removidos_anime_inexistente_ou_sem_genero": 4937,
+    "removidos_duplicata_no_bloco": 0,
+    "removidos_status_invalido": 178,
+    "registros_validos_integrados": 35796630,
+    "registros_concluidos_status_2": 22704324,
+    "registros_com_nota_valida_1_a_10": 21631285,
+    "registros_concluidos_com_nota": 19765572
+  },
+  "usuarios_excluidos_abaixo_min_concluidos": 1594,
+  "usuarios_finais_analise": 114538,
+  "min_completed_animes": 1
+}

@@ -1,0 +1,153 @@
+{
+  "users": {
+    "arquivo": "users_filtered.csv",
+    "total_registros": 116133,
+    "total_colunas": 17,
+    "colunas_e_tipos": {
+      "username": "str",
+      "user_id": "int64",
+      "user_watching": "int64",
+      "user_completed": "int64",
+      "user_onhold": "int64",
+      "user_dropped": "int64",
+      "user_plantowatch": "int64",
+      "user_days_spent_watching": "float64",
+      "gender": "str",
+      "location": "str",
+      "birth_date": "str",
+      "access_rank": "float64",
+      "join_date": "str",
+      "last_online": "str",
+      "stats_mean_score": "float64",
+      "stats_rewatched": "float64",
+      "stats_episodes": "float64"
+    },
+    "valores_ausentes": {
+      "username": 1,
+      "location": 6,
+      "access_rank": 116133
+    },
+    "duplicatas_linha_completa": 0,
+    "duplicatas_user_id": 0,
+    "distribuicao_gender": {
+      "Male": 75540,
+      "Female": 39995,
+      "Non-Binary": 598
+    },
+    "duplicatas_username": 0
+  },
+  "anime": {
+    "arquivo": "anime_filtered.csv",
+    "total_registros": 14474,
+    "total_colunas": 31,
+    "colunas_e_tipos": {
+      "anime_id": "int64",
+      "title": "str",
+      "title_english": "str",
+      "title_japanese": "str",
+      "title_synonyms": "str",
+      "image_url": "str",
+      "type": "str",
+      "source": "str",
+      "episodes": "int64",
+      "status": "str",
+      "airing": "bool",
+      "aired_string": "str",
+      "aired": "str",
+      "duration": "str",
+      "rating": "str",
+      "score": "float64",
+      "scored_by": "int64",
+      "rank": "float64",
+      "popularity": "int64",
+      "members": "int64",
+      "favorites": "int64",
+      "background": "str",
+      "premiered": "str",
+      "broadcast": "str",
+      "related": "str",
+      "producer": "str",
+      "licensor": "str",
+      "studio": "str",
+      "genre": "str",
+      "opening_theme": "str",
+      "ending_theme": "str"
+    },
+    "valores_ausentes": {
+      "title_english": 8751,
+      "title_japanese": 34,
+      "title_synonyms": 5538,
+      "image_url": 96,
+      "rating": 542,
+      "rank": 1573,
+      "background": 13417,
+      "premiered": 10378,
+      "broadcast": 10203,
+      "producer": 6186,
+      "licensor": 11101,
+      "studio": 5930,
+      "genre": 64
+    },
+    "duplicatas_linha_completa": 0,
+    "duplicatas_anime_id": 0,
+    "animes_sem_genero": 128,
+    "distribuicao_type": {
+      "TV": 4271,
+      "OVA": 3608,
+      "Movie": 2624,
+      "Special": 1948,
+      "ONA": 1144,
+      "Music": 849,
+      "Unknown": 30
+    }
+  },
+  "animelists": {
+    "arquivo": "animelists_filtered.csv",
+    "total_registros": 35802006,
+    "total_colunas": 11,
+    "colunas_e_tipos": {
+      "username": "str",
+      "anime_id": "int64",
+      "my_watched_episodes": "int64",
+      "my_start_date": "str",
+      "my_finish_date": "str",
+      "my_score": "int64",
+      "my_status": "int64",
+      "my_rewatching": "float64",
+      "my_rewatching_ep": "int64",
+      "my_last_updated": "int64",
+      "my_tags": "str"
+    },
+    "valores_ausentes": {
+      "username": 261,
+      "my_rewatching": 7769416,
+      "my_tags": 33443502
+    },
+    "distribuicao_my_status": {
+      "0": 170,
+      "1": 1697590,
+      "2": 22707296,
+      "3": 1317156,
+      "33": 3,
+      "4": 1373343,
+      "5": 4,
+      "55": 1,
+      "6": 8706443
+    },
+    "distribuicao_my_score": {
+      "0": 14168413,
+      "1": 141898,
+      "2": 169053,
+      "3": 282602,
+      "4": 594735,
+      "5": 1332204,
+      "6": 2529371,
+      "7": 4834260,
+      "8": 5334095,
+      "9": 3723686,
+      "10": 2691689
+    },
+    "notas_fora_intervalo_0_10": 0,
+    "episodios_assistidos_negativos": 0
+  }
+}

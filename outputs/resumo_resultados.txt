@@ -1,0 +1,29 @@
+=== RESUMO DOS RESULTADOS DA ANÁLISE COMPARATIVA ===
+
+1) Amostra final por gênero autodeclarado:
+   - Male: 74,872 usuários (65.4%), 16,808,354 animes concluídos (mediana=146.0, média=224.5), nota média global=7.83
+   - Female: 39,073 usuários (34.1%), 5,760,906 animes concluídos (mediana=87.0, média=147.4), nota média global=8.03
+   - Non-Binary: 593 usuários (0.5%), 135,064 animes concluídos (mediana=147.0, média=227.8), nota média global=7.49
+
+2) Gêneros narrativos com diferença significativa no consumo (Kruskal-Wallis FDR < 0,05): 43 de 43.
+
+3) Maiores diferenças de consumo (Female > Male, em pontos percentuais):
+   + Shoujo: +13.54 p.p. (Female=16.71%, Male=3.17%, r_rb=0.735, p_FDR=0.00e+00)
+   + Drama: +7.97 p.p. (Female=37.16%, Male=29.19%, r_rb=0.381, p_FDR=0.00e+00)
+   + Romance: +6.57 p.p. (Female=37.07%, Male=30.49%, r_rb=0.222, p_FDR=0.00e+00)
+   + Shounen Ai: +2.51 p.p. (Female=2.70%, Male=0.19%, r_rb=0.418, p_FDR=0.00e+00)
+   + Historical: +2.45 p.p. (Female=6.98%, Male=4.53%, r_rb=0.235, p_FDR=0.00e+00)
+
+4) Maiores diferenças de consumo (Male > Female, em pontos percentuais):
+   - Action: -10.24 p.p. (Female=35.39%, Male=45.63%, r_rb=-0.378, p_FDR=0.00e+00)
+   - Ecchi: -7.50 p.p. (Female=6.26%, Male=13.76%, r_rb=-0.488, p_FDR=0.00e+00)
+   - Sci-Fi: -7.13 p.p. (Female=14.95%, Male=22.08%, r_rb=-0.406, p_FDR=0.00e+00)
+   - Harem: -3.68 p.p. (Female=6.05%, Male=9.73%, r_rb=-0.252, p_FDR=0.00e+00)
+   - Mecha: -3.15 p.p. (Female=4.78%, Male=7.93%, r_rb=-0.324, p_FDR=0.00e+00)
+
+5) Maiores diferenças nas notas médias por usuário (Female vs Male):
+   * Yaoi: diff=+1.615 (Female=6.44, Male=4.83, p_FDR=1.03e-198)
+   * Shounen Ai: diff=+1.141 (Female=7.40, Male=6.26, p_FDR=0.00e+00)
+   * Hentai: diff=-0.444 (Female=5.99, Male=6.44, p_FDR=1.72e-73)
+   * Demons: diff=+0.424 (Female=7.97, Male=7.55, p_FDR=0.00e+00)
+   * Kids: diff=+0.393 (Female=7.46, Male=7.06, p_FDR=1.85e-174)
