@@ -74,7 +74,7 @@ Os dados analisados prov\^{e}m do \textit{MyAnimeList Dataset}, conjunto p\'{u}b
 
 A base filtrada organiza-se em tr\^{e}s tabelas relacionais em formato CSV, descritas na Tabela~\ref{tab:entidades}. A inspe\c{c}\~{a}o automatizada revelou que \texttt{users\_filtered.csv} possui 116.133 usu\'{a}rios \'{u}nicos (38,4\% do conjunto bruto original), sem duplicatas de identificador ou nome de usu\'{a}rio, por\'{e}m com 1 registro sem \texttt{username}, 6 sem \texttt{location} e 100\% dos valores ausentes na coluna \texttt{access\_rank}. Na distribui\c{c}\~{a}o bruta de \texttt{gender}, 75.540 usu\'{a}rios declaram-se \textit{Male} (65,05\%), 39.995 \textit{Female} (34,44\%) e 598 \textit{Non-Binary} (0,51\%).
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \caption{Entidades, dimens\~{o}es brutas e principais atributos do conjunto filtrado.}
 \label{tab:entidades}
@@ -97,11 +97,9 @@ J\'{a} \texttt{animelists\_filtered.csv} representa a tabela de intera\c{c}\~{o}
 
 \subsection{Pipeline Computacional e Funil de Saneamento}
 
-Para viabilizar o cruzamento de 35,8 milh\~{o}es de intera\c{c}\~{o}es com a matriz de g\^{e}neros dos animes sem esgotar a mem\'{o}ria principal, desenvolvemos um pipeline modular em Python 3 com \texttt{pandas}, \texttt{numpy}, \texttt{scipy.sparse} e \texttt{matplotlib}. O c\'{o}digo-fonte completo dos m\'{o}dulos de inspe\c{c}\~{a}o, tratamento e an\'{a}lise est\'{a} dispon\'{i}vel publicamente no reposit\'{o}rio do projeto\footnote{\url{https://github.com/ManoelCosta0/Myanimelist_Anime_Preference_Analysis}}.
+Para cruzar 35,8 milh\~{o}es de linhas com os g\^{e}neros dos animes sem estourar a mem\'{o}ria RAM, criamos um pipeline em Python 3 (\texttt{pandas}, \texttt{numpy}, \texttt{scipy.sparse} e \texttt{matplotlib}), com c\'{o}digo aberto no reposit\'{o}rio do projeto\footnote{\url{https://github.com/ManoelCosta0/Myanimelist_Anime_Preference_Analysis}}. O script l\^{e} \texttt{animelists\_filtered.csv} em blocos de 500.000 linhas (\texttt{chunksize=500000}) e usa matrizes esparsas (\texttt{csr\_matrix}) para somar, por usu\'{a}rio, quantos animes conclu\'{i}dos e quantas notas pertencem a cada um dos 43 g\^{e}neros. O funil completo de limpeza est\'{a} na Tabela~\ref{tab:funil}.
 
-O processamento l\^{e} \texttt{animelists\_filtered.csv} em blocos de 500.000 linhas (\texttt{chunksize=500000}). Em cada bloco, as chaves textuais \texttt{username} e num\'{e}ricas \texttt{anime\_id} s\~{a}o mapeadas para \'{i}ndices inteiros cont\'{i}guos referentes aos usu\'{a}rios eleg\'{i}veis e aos 14.410 animes com g\^{e}nero narrativo v\'{a}lido. A matriz bin\'{a}ria obra $\times$ g\^{e}nero ($14.410 \times 43$) \'{e} multiplicada por matrizes esparsas \texttt{csr\_matrix} constru\'{i}das para cada bloco, acumulando contagens de conclus\~{a}o e somas de avalia\c{c}\~{o}es diretamente em matrizes densas agregadas por usu\'{a}rio ($116.132 \times 43$, ocupando cerca de 20~MB). O funil completo de inclus\~{a}o e exclus\~{a}o consta na Tabela~\ref{tab:funil}.
-
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \caption{Funil de sele\c{c}\~{a}o, limpeza e integra\c{c}\~{a}o dos registros nas tr\^{e}s tabelas.}
 \label{tab:funil}
@@ -132,41 +130,39 @@ Exclus\~{o}es de integridade & Chave ausente ($-261$), anime sem g\^{e}nero ($-4
 
 \subsection{M\'{e}tricas por Usu\'{a}rio e Infer\^{e}ncia Estat\'{i}stica}
 
-Para separar inten\c{c}\~{a}o ou abandono de consumo efetivo, adotamos o conjunto de obras conclu\'{i}das (\texttt{my\_status == 2}) como m\'{e}trica prim\'{a}ria de prefer\^{e}ncia de consumo, restringindo a amostra final aos 114.538 usu\'{a}rios com pelo menos um t\'{i}tulo conclu\'{i}do. Al\'{e}m disso, em vez de somar ocorr\^{e}ncias brutas por grupo --- o que faria com que o grupo majorit\'{a}rio (\textit{Male}) ou usu\'{a}rios com milhares de animes dominassem os percentuais ---, calculamos para cada usu\'{a}rio $u$ e cada g\^{e}nero narrativo $g$ a propor\c{c}\~{a}o individual de consumo:
+Para n\~{a}o confundir interesse futuro ou abandono com consumo real, usamos apenas animes conclu\'{i}dos (\texttt{my\_status == 2}) como medida principal de prefer\^{e}ncia, mantendo na amostra os 114.538 usu\'{a}rios com pelo menos um t\'{i}tulo conclu\'{i}do. Em vez de somar contagens brutas --- o que daria peso excessivo ao grupo maior (\textit{Male}) ou a quem assistiu a milhares de obras ---, calculamos para cada usu\'{a}rio $u$ e g\^{e}nero $g$ a propor\c{c}\~{a}o individual:
 \begin{equation}
 p_{u,g} = \frac{C_{u,g}}{C_u},
 \end{equation}
-em que $C_{u,g}$ denota o n\'{u}mero de animes conclu\'{i}dos por $u$ que cont\^{e}m o g\^{e}nero $g$, e $C_u$ representa o total de animes conclu\'{i}dos por $u$. Como um mesmo t\'{i}tulo pode possuir v\'{a}rios g\^{e}neros, $\sum_g p_{u,g} \ge 1$ e cada $p_{u,g} \in [0, 1]$ mede diretamente a fra\c{c}\~{a}o da dieta individual exposta ao g\^{e}nero $g$.
+onde $C_{u,g}$ \'{e} o total de animes conclu\'{i}dos por $u$ no g\^{e}nero $g$, e $C_u$ \'{e} o total de animes conclu\'{i}dos por $u$. Como um anime pode ter mais de um g\^{e}nero, a soma das propor\c{c}\~{o}es de um usu\'{a}rio passa de 100\%, e cada $p_{u,g} \in [0, 1]$ indica a fatia da lista do usu\'{a}rio ligada ao g\^{e}nero $g$.
 
-As notas expl\'{i}citas (\texttt{my\_score} $\in \{1,\dots,10\}$) foram tratadas em paralelo, computando-se a m\'{e}dia individual por usu\'{a}rio em cada g\^{e}nero (entre aqueles que avaliaram ao menos uma obra da categoria) para preservar a independ\^{e}ncia das unidades amostrais. Como verifica\c{c}\~{a}o de robustez, todas as an\'{a}lises de notas foram repetidas na rotina \texttt{\_analyze\_ratings} do m\'{o}dulo de an\'{a}lise restringindo-se aos 19.765.572 registros simultaneamente conclu\'{i}dos e avaliados, de modo a descartar que notas atribu\'{i}das a obras abandonadas ou em andamento alterassem o sentido das diferen\c{c}as observadas.
-
-Dada a forte assimetria das propor\c{c}\~{o}es individuais e a concentra\c{c}\~{a}o de zeros em g\^{e}neros de nicho, aplicamos testes n\~{a}o param\'{e}tricos para cada um dos 43 g\^{e}neros:
+As notas (\texttt{my\_score} de 1 a 10) foram analisadas em separado pela m\'{e}dia de cada usu\'{a}rio no g\^{e}nero. Tamb\'{e}m repetimos os testes usando apenas os 19.765.572 registros conclu\'{i}dos e avaliados ao mesmo tempo, para checar se notas em obras abandonadas alteravam os resultados. Como os dados t\^{e}m forte assimetria e muitos zeros em nichos espec\'{i}ficos, aplicamos testes n\~{a}o param\'{e}tricos nos 43 g\^{e}neros:
 \begin{enumerate}
-    \item \textbf{Kruskal-Wallis $H$} \cite{kruskal1952use} entre os tr\^{e}s grupos (\textit{Male}, \textit{Female}, \textit{Non-Binary}), acompanhado do tamanho de efeito \'{e}psilon-quadrado $\varepsilon^2 = \max(0, (H - k + 1)/(N - k))$ \cite{tomczak2014need};
-    \item \textbf{Qui-quadrado de independ\^{e}ncia} sobre a presen\c{c}a bin\'{a}ria (ter conclu\'{i}do ao menos um anime do g\^{e}nero $g$), com $V$ de Cram\'{e}r;
-    \item \textbf{Mann-Whitney $U$} bilateral \cite{mann1947test} no contraste direto \textit{Female} vs. \textit{Male}, acompanhado da correla\c{c}\~{a}o rank-bisserial $r_{rb} = \frac{2U}{n_F n_M} - 1$ \cite{kerby2014simple}, em que valores positivos indicam maior concentra\c{c}\~{a}o no p\'{u}blico feminino e negativos no masculino;
-    \item \textbf{Corre\c{c}\~{a}o de Benjamini-Hochberg (FDR)} \cite{benjamini1995controlling} nos 43 testes simult\^{a}neos, adotando limiar de signific\^{a}ncia ajustado $p_{\text{FDR}} < 0{,}05$.
+    \item \textbf{Kruskal-Wallis $H$} \cite{kruskal1952use} entre os tr\^{e}s grupos, com tamanho de efeito $\varepsilon^2 = \max(0, (H - k + 1)/(N - k))$ \cite{tomczak2014need};
+    \item \textbf{Qui-quadrado} sobre ter assistido ou n\~{a}o ao menos um anime do g\^{e}nero, com $V$ de Cram\'{e}r;
+    \item \textbf{Mann-Whitney $U$} \cite{mann1947test} comparando \textit{Female} e \textit{Male}, com correla\c{c}\~{a}o rank-bisserial $r_{rb} = \frac{2U}{n_F n_M} - 1$ \cite{kerby2014simple} (positivo indica maior presen\c{c}a em \textit{Female}; negativo, em \textit{Male});
+    \item \textbf{Corre\c{c}\~{a}o Benjamini-Hochberg (FDR)} \cite{benjamini1995controlling}, com limiar $p_{\text{FDR}} < 0{,}05$.
 \end{enumerate}
 
 \subsection{Limita\c{c}\~{o}es dos Dados}
 
-A interpreta\c{c}\~{a}o dos resultados requer aten\c{c}\~{a}o a seis limita\c{c}\~{o}es estruturais:
+A an\'{a}lise possui seis limita\c{c}\~{o}es principais:
 \begin{itemize}
-    \item \textbf{Recorte temporal e representatividade:} o snapshot de 2018 ret\'{e}m apenas os 38,4\% de usu\'{a}rios originais com perfil demogr\'{a}fico completo, retratando a base internacional do MAL naquele per\'{i}odo e n\~{a}o necessariamente o p\'{u}blico atual p\'{o}s-expans\~{a}o do streaming.
-    \item \textbf{Autodeclara\c{c}\~{a}o de g\^{e}nero:} o atributo \texttt{gender} depende de autodeclara\c{c}\~{a}o sem verifica\c{c}\~{a}o externa, restrita a \textit{Male}, \textit{Female} e \textit{Non-Binary}.
-    \item \textbf{Desequil\'{i}brio amostral em \textit{Non-Binary}:} com 593 perfis (0,5\% da amostra final), esse estrato sustenta estimativas nos g\^{e}neros populares, mas tem maior vari\^{a}ncia em nichos raros.
-    \item \textbf{Sobreposi\c{c}\~{a}o \textit{multi-label}:} cada anime acumula m\'{u}ltiplos r\'{o}tulos (ex.: \textit{Action}, \textit{Comedy} e \textit{Shounen}), gerando coocorr\^{e}ncia natural entre g\^{e}neros.
-    \item \textbf{Registro vs. prefer\^{e}ncia:} a separa\c{c}\~{a}o entre \textit{Completed} e \textit{my\_score} mitiga o ru\'{i}do de listas de inten\c{c}\~{o}es, mas n\~{a}o pondera rewatches nem a dura\c{c}\~{a}o em epis\'{o}dios de cada s\'{e}rie.
-    \item \textbf{Aus\^{e}ncia de controle et\'{a}rio e temporal:} n\~{a}o estratificamos os efeitos por idade ou ano de lan\c{c}amento das obras.
+    \item \textbf{Recorte de 2018:} a base retrata apenas os 38,4\% de usu\'{a}rios originais com perfil completo em 2018, n\~{a}o refletindo mudan\c{c}as recentes p\'{o}s-expans\~{a}o do streaming.
+    \item \textbf{G\^{e}nero autodeclarado:} o campo \texttt{gender} n\~{a}o tem valida\c{c}\~{a}o externa e limita-se a \textit{Male}, \textit{Female} e \textit{Non-Binary}.
+    \item \textbf{Tamanho do grupo \textit{Non-Binary}:} com 593 perfis (0,5\% da amostra), h\'{a} boa precis\~{a}o nos g\^{e}neros comuns, mas maior varia\c{c}\~{a}o nos nichos raros.
+    \item \textbf{R\'{o}tulos m\'{u}ltiplos:} um mesmo anime acumula v\'{a}rios g\^{e}neros (ex.: \textit{Action}, \textit{Comedy} e \textit{Shounen}), criando sobreposi\c{c}\~{a}o natural entre categorias.
+    \item \textbf{Contagem por t\'{i}tulo:} a m\'{e}trica principal trata igualmente um filme e uma s\'{e}rie longa, sem ponderar n\'{u}mero de epis\'{o}dios ou rewatches.
+    \item \textbf{Sem controle de idade ou \'{e}poca:} n\~{a}o separamos os resultados por faixa et\'{a}ria do usu\'{a}rio ou ano de estreia do anime.
 \end{itemize}
 
 \section{Resultados}
 
 \subsection{Caracteriza\c{c}\~{a}o da Amostra, Status das Listas e Distribui\c{c}\~{a}o das Notas}
 
-A amostra final compreende 114.538 usu\'{a}rios que conclu\'{i}ram coletivamente 22.704.324 animes, conforme sintetizado na Tabela~\ref{tab:resumo_usuarios}. Os homens representam 65,4\% dos usu\'{a}rios (74.872) e respondem por 74,0\% do volume total de obras conclu\'{i}das (16.808.354). As mulheres correspondem a 34,1\% dos perfis (39.073) e a 25,4\% das conclus\~{o}es (5.760.906), enquanto pessoas n\~{a}o bin\'{a}rias perfazem 0,5\% dos usu\'{a}rios (593) e 0,6\% das conclus\~{o}es (135.064).
+A amostra final re\'{u}ne 114.538 usu\'{a}rios e 22.704.324 animes conclu\'{i}dos (Tabela~\ref{tab:resumo_usuarios}). Os homens somam 65,4\% dos perfis (74.872) e 74,0\% das conclus\~{o}es (16.808.354). As mulheres representam 34,1\% dos usu\'{a}rios (39.073) e 25,4\% das conclus\~{o}es (5.760.906), enquanto usu\'{a}rios \textit{Non-Binary} formam 0,5\% da amostra (593) e 0,6\% das conclus\~{o}es (135.064).
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \caption{Caracteriza\c{c}\~{a}o dos 114.538 usu\'{a}rios eleg\'{i}veis agrupados por g\^{e}nero autodeclarado.}
 \label{tab:resumo_usuarios}
@@ -183,7 +179,7 @@ Non-Binary &    593 (0,5\%)  &    135.064 & 147,0 & 227,8 & 1,55$\times$ & 7,49 
 \end{tabular}
 \end{table}
 
-A Figura~\ref{fig:usuarios_status} ilustra a disparidade no tamanho dos grupos e revela diferen\c{c}as estruturais na gest\~{a}o das listas pessoais entre os 35.796.630 registros v\'{a}lidos. Enquanto o status \textit{Completed} supera 60\% dos registros no grupo \textit{Male}, ele recua proporcionalmente nos grupos \textit{Female} e, sobretudo, \textit{Non-Binary}, que alocam parcela maior de suas listas \`{a} fila futura (\textit{Plan to Watch}) e ao abandono ou pausa (\textit{Dropped} e \textit{On-Hold}). Em contrapartida, quando observamos apenas usu\'{a}rios ativos em volume, a mediana de animes conclu\'{i}dos do grupo \textit{Non-Binary} (147,0) equipara-se \`{a} masculina (146,0) e supera em 69\% a mediana feminina (87,0), sugerindo que o segmento masculino e o n\~{a}o bin\'{a}rio presentes na plataforma re\'{u}nem propor\c{c}\~{a}o maior de espectadores com cat\'{a}logo extenso, consistente com o maior engajamento quantitativo masculino reportado por Reysen et al. (2022) \cite{reysen2022sex}.
+A Figura~\ref{fig:usuarios_status} mostra o tamanho dos grupos e como eles usam os cinco status das listas nos 35.796.630 registros v\'{a}lidos. No grupo \textit{Male}, obras conclu\'{i}das passam de 60\% dos registros; nos grupos \textit{Female} e \textit{Non-Binary}, cresce a fatia de itens planejados (\textit{Plan to Watch}), pausados ou abandonados. Ainda assim, em volume absoluto de conclus\~{o}es, a mediana do grupo \textit{Non-Binary} (147,0) iguala a masculina (146,0) e supera em 69\% a feminina (87,0), alinhando-se ao maior volume masculino observado por Reysen et al. (2022) \cite{reysen2022sex}.
 
 \begin{figure}[H]
 \centering
@@ -192,7 +188,7 @@ A Figura~\ref{fig:usuarios_status} ilustra a disparidade no tamanho dos grupos e
 \label{fig:usuarios_status}
 \end{figure}
 
-Outro aspecto definidor do comportamento de registro no MAL aparece na distribui\c{c}\~{a}o das notas expl\'{i}citas (\texttt{my\_score} de 1 a 10) e dos formatos do cat\'{a}logo, apresentados na Figura~\ref{fig:notas_formatos}. Entre os 35.802.006 registros brutos das listas, 39,57\% (14.168.413) n\~{a}o possuem nota atribu\'{i}da (\texttt{my\_score = 0}), o que ocorre majoritariamente em itens planejados ou em andamento. Nas 21.633.593 entradas com nota expl\'{i}cita de 1 a 10, observa-se acentuado vi\'{e}s de positividade: a moda situa-se na nota 8 (24,66\%; 5.334.095 registros), seguida da nota 7 (22,35\%; 4.834.260) e da nota 9 (17,21\%; 3.723.686). As notas de 7 a 10 concentram 76,66\% de todas as avalia\c{c}\~{o}es da plataforma, ao passo que notas baixas de 1 a 4 somam apenas 5,50\% (1.188.288 registros). Esse perfil em forma de J invertido decorre tanto da autossele\c{c}\~{a}o dos espectadores --- que tendem a concluir e avaliar obras alinhadas ao seu gosto --- quanto da cultura de avalia\c{c}\~{a}o da pr\'{o}pria comunidade.
+J\'{a} a Figura~\ref{fig:notas_formatos} apresenta as notas atribu\'{i}das e os formatos dos animes. Das 35.802.006 entradas brutas, 39,57\% (14.168.413) n\~{a}o t\^{e}m nota (\texttt{my\_score = 0}). Entre as 21.633.593 avalia\c{c}\~{o}es v\'{a}lidas (1 a 10), h\'{a} claro vi\'{e}s positivo: a nota 8 lidera (24,66\%), seguida por 7 (22,35\%) e 9 (17,21\%). Juntas, as notas de 7 a 10 somam 76,66\% do total, enquanto notas de 1 a 4 ficam em apenas 5,50\% --- sinal de que o p\'{u}blico tende a concluir e avaliar aquilo que j\'{a} lhe agrada.
 
 \begin{figure}[H]
 \centering
@@ -263,7 +259,7 @@ Para o nosso objeto de estudo, a consequ\^{e}ncia pr\'{a}tica dessa cauda pesada
 
 Os casos extremos tamb\'{e}m se revelam no plano dos g\^{e}neros mais polarizados, sintetizados na Tabela~\ref{tab:extremos}. No consumo, \textit{Shoujo} exibe a maior assimetria pr\'{o}-feminina em pontos percentuais (+13,54 p.p.) e em tamanho de efeito ($r_{rb} = 0{,}735$), seguido de \textit{Shounen Ai}, cuja propor\c{c}\~{a}o m\'{e}dia entre mulheres (2,70\%) \'{e} 14,2 vezes superior \`{a} masculina (0,19%). No extremo oposto, \textit{Action} registra a maior diferen\c{c}a absoluta pr\'{o}-masculina (-10,24 p.p.), enquanto \textit{Ecchi} apresenta o maior tamanho de efeito negativo ($r_{rb} = -0{,}488$), com participa\c{c}\~{a}o masculina mais que dobrada em rela\c{c}\~{a}o \`{a} feminina (13,76\% vs. 6,26\%). Nas avalia\c{c}\~{o}es, os extremos atingem +1,615 pontos em \textit{Yaoi} a favor das mulheres (6,44 vs. 4,83) e -0,444 pontos em \textit{Hentai} a favor dos homens (5,99 vs. 6,44).
 
-\begin{table}[ht]
+\begin{table}[H]
 \centering
 \caption{Inst\^{a}ncias extremas de diverg\^{e}ncia entre usu\'{a}rias (\textit{Female}) e usu\'{a}rios (\textit{Male}) no consumo conclu\'{i}do e nas notas m\'{e}dias.}
 \label{tab:extremos}
@@ -296,9 +292,9 @@ Nota m\'{e}dia (M $>$ F) & \textit{Hentai}     & 5,99 & 6,44 & -0,444 & --- & $1
 
 \subsection{Prefer\^{e}ncias por G\^{e}neros Narrativos e Polariza\c{c}\~{a}o entre Grupos}
 
-Os testes de Kruskal-Wallis com corre\c{c}\~{a}o de Benjamini-Hochberg confirmam a hip\'{o}tese $H_1$ em sua plenitude estat\'{i}stica: todos os \textbf{43 de 43 g\^{e}neros narrativos} apresentam diferen\c{c}as significativas na propor\c{c}\~{a}o m\'{e}dia de consumo entre os grupos ($p_{\text{FDR}} < 0{,}05$). Contudo, como o tamanho amostral elevado ($N = 114.538$) confere alto poder estat\'{i}stico mesmo a desvios modestos, a an\'{a}lise substantiva deve distinguir converg\^{e}ncia estrutural de polariza\c{c}\~{a}o real por meio das diferen\c{c}as em pontos percentuais e da correla\c{c}\~{a}o rank-bisserial ($r_{rb}$).
+Os testes de Kruskal-Wallis confirmam a hip\'{o}tese $H_1$: todos os \textbf{43 de 43 g\^{e}neros narrativos} variam significativamente entre os grupos ($p_{\text{FDR}} < 0{,}05$). Como amostras muito grandes ($N = 114.538$) detectam at\'{e} diferen\c{c}as pequenas, \'{e} importante olhar tamb\'{e}m o tamanho real dos desvios.
 
-A Figura~\ref{fig:top_generos} exibe os 20 principais g\^{e}neros narrativos por propor\c{c}\~{a}o m\'{e}dia nas listas conclu\'{i}das. A observa\c{c}\~{a}o mais imediata \'{e} que o topo da dieta midi\'{a}tica \'{e} compartilhado pelos tr\^{e}s grupos: \textit{Comedy} ocupa a primeira posi\c{c}\~{a}o em todos eles (51,4\% em \textit{Female}, 50,4\% em \textit{Male} e 48,3\% em \textit{Non-Binary}), seguida por \textit{Action}, \textit{Drama}, \textit{Romance}, \textit{Fantasy} e \textit{Supernatural} mantendo patamares elevados (entre 25\% e 46\%) independentemente do g\^{e}nero autodeclarado. Esse panorama corrobora empiricamente a conclus\~{a}o de W\"{u}hr, Lange e Schwarz (2017) \cite{wuhr2017tears}: diferen\c{c}as reais de prefer\^{e}ncia coexistem com uma base comum ampla de consumo audiovisual.
+Na Figura~\ref{fig:top_generos}, o topo das prefer\^{e}ncias \'{e} compartilhado por todos: \textit{Comedy} lidera nos tr\^{e}s grupos (51,4\% em \textit{Female}, 50,4\% em \textit{Male} e 48,3\% em \textit{Non-Binary}), seguida por \textit{Action}, \textit{Drama}, \textit{Romance}, \textit{Fantasy} e \textit{Supernatural} em patamares altos. Isso confirma o achado de W\"{u}hr, Lange e Schwarz (2017) \cite{wuhr2017tears}: homens e mulheres t\^{e}m prefer\^{e}ncias distintas, mas dividem uma grande base comum.
 
 \begin{figure}[H]
 \centering
@@ -307,7 +303,7 @@ A Figura~\ref{fig:top_generos} exibe os 20 principais g\^{e}neros narrativos por
 \label{fig:top_generos}
 \end{figure}
 
-Quando o foco recai sobre os desvios entre mulheres e homens (Figura~\ref{fig:diff_consumo}), emergem dois blocos bem delimitados. No polo feminino, o interesse concentra-se em eixos afetivos, dram\'{a}ticos e de ambienta\c{c}\~{a}o hist\'{o}rica ou fant\'{a}stica leve: al\'{e}m de \textit{Shoujo} (+13,54 p.p.), \textit{Drama} (+7,97 p.p.), \textit{Romance} (+6,57 p.p.), \textit{Shounen Ai} (+2,51 p.p.) e \textit{Historical} (+2,45 p.p.), figuram no Top 10 positivo \textit{Mystery}, \textit{Magic}, \textit{Demons}, \textit{Supernatural} e \textit{Fantasy}. No polo masculino, o consumo descola-se em dire\c{c}\~{a}o a conflito f\'{i}sico, fic\c{c}\~{a}o cient\'{i}fica e apelo er\'{o}tico voltado ao p\'{u}blico masculino: \textit{Action} (-10,24 p.p.), \textit{Ecchi} (-7,50 p.p.), \textit{Sci-Fi} (-7,13 p.p.), \textit{Harem} (-3,68 p.p.), \textit{Mecha} (-3,15 p.p.), \textit{Shounen}, \textit{Seinen}, \textit{Super Power}, \textit{Military} e \textit{School}.
+J\'{a} a Figura~\ref{fig:diff_consumo} destaca onde os dois maiores grupos mais se afastam. As mulheres consomem proporcionalmente mais \textit{Shoujo}, \textit{Drama}, \textit{Romance}, \textit{Shounen Ai}, \textit{Historical}, \textit{Mystery}, \textit{Magic}, \textit{Demons}, \textit{Supernatural} e \textit{Fantasy}. Os homens, por sua vez, consomem mais \textit{Action}, \textit{Ecchi}, \textit{Sci-Fi}, \textit{Harem}, \textit{Mecha}, \textit{Shounen}, \textit{Seinen}, \textit{Super Power}, \textit{Military} e \textit{School}.
 
 \begin{figure}[H]
 \centering
@@ -318,15 +314,13 @@ Quando o foco recai sobre os desvios entre mulheres e homens (Figura~\ref{fig:di
 
 \subsection{Cruzamento Demogr\'{a}fico e Di\'{a}logo com a Est\'{e}tica da Recep\c{c}\~{a}o}
 
-Os resultados em torno das categorias editoriais \textit{Shounen}, \textit{Shoujo} e \textit{Seinen} permitem testar em larga escala as proposi\c{c}\~{o}es de Silva, Magaldi e Freitas (2023) \cite{silva2023prala} e Drummond-Mathews (2010) \cite{drummond2010what}. Na Figura~\ref{fig:heatmap}, observa-se que \textit{Shounen} comp\~{o}e \textbf{23,9\%} dos animes conclu\'{i}dos pelas usu\'{a}rias \textit{Female}, frente a \textbf{26,7\%} nos usu\'{a}rios \textit{Male} e \textbf{22,4\%} em \textit{Non-Binary}. Embora estatisticamente significativa, a dist\^{a}ncia de 2,8 pontos percentuais entre mulheres e homens em \textit{Shounen} \'{e} modesta quando comparada ao abismo observado em \textit{Shoujo}: \textbf{16,7\%} no grupo \textit{Female} contra apenas \textbf{3,2\%} no grupo \textit{Male} e \textbf{5,6\%} em \textit{Non-Binary}.
+Os dados das categorias editoriais \textit{Shounen} e \textit{Shoujo} permitem testar em larga escala as ideias de Silva, Magaldi e Freitas (2023) \cite{silva2023prala} e Drummond-Mathews (2010) \cite{drummond2010what}. Na Figura~\ref{fig:heatmap}, \textit{Shounen} representa \textbf{23,9\%} dos animes conclu\'{i}dos por mulheres, perto dos \textbf{26,7\%} entre homens (e \textbf{22,4\%} em \textit{Non-Binary}). Em contraste, \textit{Shoujo} cai de \textbf{16,7\%} no grupo \textit{Female} para apenas \textbf{3,2\%} no \textit{Male} e \textbf{5,6\%} no \textit{Non-Binary}.
 
-Esse contraste quantitativo refina o argumento sobre a obsolesc\^{e}ncia das demografias tradicionais. O cruzamento de fronteiras demogr\'{a}ficas no MyAnimeList ocorre de maneira \textbf{fortemente assim\'{e}trica}. Obras classificadas como \textit{shounen} operam como um eixo \textit{mainstream} altamente perme\'{a}vel ao p\'{u}blico feminino --- fen\^{o}meno consistente com o levantamento da Shueisha citado por Silva et al. (2023) e com a expans\~{a}o tem\'{a}tica de obras como \textit{Fullmetal Alchemist}, \textit{Black Butler} e \textit{Haiky\={u}!!} \cite{silva2023prala}. Em sentido inverso, o r\'{o}tulo \textit{shoujo} preserva forte sele\c{c}\~{a}o de g\^{e}nero no p\'{u}blico espectador ($r_{rb} = 0{,}735$), indicando que o horizonte de expectativas do espectador masculino continua relativamente fechado \`{a} est\'{e}tica e aos c\'{o}digos narrativos \textit{slow burn} associados ao \textit{shoujo} \cite{berndt2019introduction,jauss1994historia}.
-
-Simultaneamente, nossos dados confirmam o peso relevante da sexualiza\c{c}\~{a}o e do \textit{fanservice} na clivagem de consumo: \textit{Ecchi} cai de 13,8\% entre homens para 6,3\% entre mulheres ($r_{rb}=-0{,}488$), e \textit{Harem} cai de 9,7\% para 6,1\%. Isso dialoga diretamente com a observa\c{c}\~{a}o cr\'{i}tica de Drummond-Mathews (2010) e Silva et al. (2023) sobre o papel da sexualiza\c{c}\~{a}o feminina como marcador que aproxima parte do p\'{u}blico masculino e distancia parcela do p\'{u}blico feminino dentro do cat\'{a}logo comercializado para jovens.
+Ou seja, o cruzamento de p\'{u}blico entre demografias \'{e} \textbf{assim\'{e}trico}. O \textit{shounen} funciona como produto de massa amplamente consumido por mulheres --- em linha com os n\'{u}meros da \textit{Shounen Jump} citados por Silva et al. (2023) ---, enquanto o \textit{shoujo} continua pouco acessado pelo p\'{u}blico masculino ($r_{rb} = 0{,}735$), provavelmente pela barreira est\'{e}tica e narrativa descrita por Berndt (2019) e Jauss (1994) \cite{berndt2019introduction,jauss1994historia}. Ao mesmo tempo, a queda de \textit{Ecchi} (de 13,8\% nos homens para 6,3\% nas mulheres; $r_{rb}=-0{,}488$) e de \textit{Harem} (de 9,7\% para 6,1\%) refor\c{c}a a cr\'{i}tica de Drummond-Mathews (2010) e Silva et al. (2023) sobre o impacto da sexualiza\c{c}\~{a}o feminina na escolha do p\'{u}blico.
 
 \subsection{Avalia\c{c}\~{o}es Expl\'{i}citas, Paradoxo Engajamento--Nota e Perfil N\~{a}o Bin\'{a}rio}
 
-A an\'{a}lise separada das notas m\'{e}dias atribu\'{i}das por usu\'{a}rio (Figura~\ref{fig:diff_notas}) revela uma dissocia\c{c}\~{a}o not\'{a}vel entre quanto um grupo consome determinado g\^{e}nero e o qu\~{a}o positivamente o avalia. No plano global, as mulheres atribuem notas ligeiramente superiores aos homens (8,03 contra 7,83). Essa tend\^{e}ncia n\~{a}o apenas se reflete em g\^{e}neros j\'{a} preferidos no consumo feminino (\textit{Yaoi}: +1,615; \textit{Shounen Ai}: +1,141; \textit{Shoujo}, \textit{Fantasy}), mas tamb\'{e}m se manifesta em categorias fortemente consumidas por homens: \textit{Demons} (+0,424), \textit{Shounen}, \textit{Adventure}, \textit{Martial Arts} e \textit{Action} recebem notas m\'{e}dias maiores entre usu\'{a}rias femininas do que entre usu\'{a}rios masculinos.
+Ao olhar apenas para as notas m\'{e}dias (Figura~\ref{fig:diff_notas}), surge um padr\~{a}o curioso: no geral, mulheres d\~{a}o notas um pouco mais altas que homens (8,03 contra 7,83), e isso vale tanto para g\^{e}neros que elas mais consomem (\textit{Yaoi}: +1,615; \textit{Shounen Ai}: +1,141; \textit{Shoujo}) quanto para categorias de predom\'{i}nio masculino, como \textit{Demons} (+0,424), \textit{Shounen}, \textit{Adventure}, \textit{Martial Arts} e \textit{Action}.
 
 \begin{figure}[H]
 \centering
@@ -335,7 +329,7 @@ A an\'{a}lise separada das notas m\'{e}dias atribu\'{i}das por usu\'{a}rio (Figu
 \label{fig:diff_notas}
 \end{figure}
 
-Esse \textit{paradoxo entre engajamento relativo e nota} admite uma explica\c{c}\~{a}o comportamental coerente com a autossele\c{c}\~{a}o. Como homens consomem \textit{Action} e \textit{Shounen} de forma mais ampla e menos seletiva (45,6\% e 26,7\% de seus hist\'{o}ricos), suas listas incorporam tanto t\'{i}tulos aclamados quanto obras medianas ou gen\'{e}ricas, puxando a m\'{e}dia para baixo. Mulheres que consomem esses g\^{e}neros em menor propor\c{c}\~{a}o tendem a faz\^{e}-lo de forma mais seletiva, filtrando obras de maior prest\'{i}gio ou apelo narrativo transversal, o que eleva sua nota m\'{e}dia observada. Por outro lado, nos g\^{e}neros onde a rejei\c{c}\~{a}o feminina ao enquadramento est\'{e}tico ou tem\'{a}tico \'{e} expl\'{i}cita --- caso de \textit{Hentai} (-0,444), \textit{Cars}, \textit{Yuri} e \textit{Ecchi} ---, os homens atribuem notas superiores \`{a}s das mulheres.
+Esse contraste entre menor consumo e nota maior pode ser explicado pela seletividade: como homens veem muito mais \textit{Action} e \textit{Shounen}, acabam avaliando tamb\'{e}m obras medianas, o que reduz sua m\'{e}dia; j\'{a} mulheres que entram nesses g\^{e}neros tendem a escolher t\'{i}tulos mais bem avaliados. Por outro lado, em categorias rejeitadas por parte do p\'{u}blico feminino --- como \textit{Hentai} (-0,444), \textit{Cars}, \textit{Yuri} e \textit{Ecchi} ---, os homens atribuem notas maiores.
 
 \begin{figure}[H]
 \centering
@@ -344,9 +338,9 @@ Esse \textit{paradoxo entre engajamento relativo e nota} admite uma explica\c{c}
 \label{fig:heatmap}
 \end{figure}
 
-Por fim, o mapa de calor da Figura~\ref{fig:heatmap} permite situar o grupo \textit{Non-Binary} ($n = 593$; 135.064 animes conclu\'{i}dos), raramente contemplado na literatura sobre consumo de anima\c{c}\~{a}o. Em vez de ocupar uma posi\c{c}\~{a}o simplesmente intermedi\'{a}ria entre os polos bin\'{a}rios, esse grupo exibe uma assinatura pr\'{o}pria. Por um lado, seu volume de consumo \'{e} elevado (mediana de 147,0 e m\'{e}dia de 227,8 obras conclu\'{i}das) e sua nota m\'{e}dia global \'{e} a mais rigorosa da amostra (7,49, frente a 7,83 e 8,03). Por outro, na composi\c{c}\~{a}o por g\^{e}neros, \textit{Non-Binary} registra as maiores propor\c{c}\~{o}es m\'{e}dias entre todos os grupos em \textit{Psychological} (10,5\%, contra 8,5\% em \textit{Female} e 8,7\% em \textit{Male}), \textit{Slice of Life} (16,6\%, contra 15,1\% e 14,0\%), \textit{School} (25,0\%) e \textit{Horror} (6,5\%), ao mesmo tempo em que apresenta a menor propor\c{c}\~{a}o em \textit{Romance} (26,0\%) e \textit{Comedy} (48,3\%) dentre os tr\^{e}s grupos, bem como consumo de \textit{Shoujo} (5,6\%) e \textit{Ecchi} (9,0\%) em patamar intermedi\'{a}rio. Tal perfil sugere maior inclina\c{c}\~{a}o por narrativas introspectivas, psicol\'{o}gicas e cotidianas combinada a maior exig\^{e}ncia cr\'{i}tica nas avalia\c{c}\~{o}es.
+Por fim, o mapa de calor (Figura~\ref{fig:heatmap}) destaca o perfil \textit{Non-Binary} ($n = 593$). Esse grupo consome em volume parecido com o masculino (mediana de 147,0 obras), mas d\'{a} as notas mais exigentes da amostra (m\'{e}dia 7,49) e lidera os tr\^{e}s grupos em \textit{Psychological} (10,5\%), \textit{Slice of Life} (16,6\%), \textit{School} (25,0\%) e \textit{Horror} (6,5\%), com menor foco em \textit{Romance} (26,0\%) e \textit{Comedy} (48,3\%).
 
-Esses resultados trazem duas implica\c{c}\~{o}es diretas. Para os estudos culturais e de recep\c{c}\~{a}o, confirmam que a utiliza\c{c}\~{a}o de r\'{o}tulos demogr\'{a}ficos como \textit{shounen} como sin\^{o}nimo de audi\^{e}ncia exclusivamente masculina n\~{a}o se sustenta nos dados comportamentais. Para sistemas de recomenda\c{c}\~{a}o e curadoria em plataformas de m\'{i}dia, mostram que modelos baseados apenas em g\^{e}nero autodeclarado ou em contagens agregadas sem normaliza\c{c}\~{a}o tendem a reproduzir estere\'{o}tipos e a ignorar tanto a base comum (\textit{Comedy}, \textit{Fantasy}, \textit{Supernatural}) quanto a seletividade avaliativa observada em g\^{e}neros cruzados.
+Na pr\'{a}tica, esses resultados t\^{e}m duas implica\c{c}\~{o}es diretas: mostram que r\'{o}tulos como \textit{shounen} n\~{a}o representam apenas o p\'{u}blico masculino e indicam que sistemas de recomenda\c{c}\~{a}o devem evitar estere\'{o}tipos bin\'{a}rios ou contagens brutas sem normaliza\c{c}\~{a}o.
 
 \FloatBarrier
 
