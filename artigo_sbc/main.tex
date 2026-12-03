@@ -6,6 +6,8 @@
 \usepackage[T1]{fontenc}
 \usepackage[brazil]{babel}
 \usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
 \usepackage{amsmath}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.16}
@@ -72,7 +74,8 @@ A base filtrada organiza-se em tr\^{e}s tabelas relacionais em formato CSV, desc
 \caption{Entidades, dimens\~{o}es brutas e principais atributos do conjunto filtrado.}
 \label{tab:entidades}
 \small
-\begin{tabular}{@{}lllp{5.8cm}@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}lll>{\raggedright\arraybackslash}X@{}}
 \toprule
 \textbf{Arquivo} & \textbf{Registros} & \textbf{Colunas} & \textbf{Atributos-chave utilizados} \\
 \midrule
@@ -80,7 +83,7 @@ A base filtrada organiza-se em tr\^{e}s tabelas relacionais em formato CSV, desc
 \texttt{anime\_filtered.csv} & 14.474 & 31 & \texttt{anime\_id}, \texttt{title}, \texttt{type}, \texttt{episodes}, \texttt{score}, \texttt{genre} \\
 \texttt{animelists\_filtered.csv} & 35.802.006 & 11 & \texttt{username}, \texttt{anime\_id}, \texttt{my\_score}, \texttt{my\_status} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 Na tabela \texttt{anime\_filtered.csv}, constam 14.474 obras distribu\'{i}das entre os formatos \textit{TV} (4.271; 29,51\%), \textit{OVA} (3.608; 24,93\%), \textit{Movie} (2.624; 18,13\%), \textit{Special} (1.948; 13,46\%), \textit{ONA} (1.144; 7,90\%), \textit{Music} (849; 5,87\%) e \textit{Unknown} (30; 0,21\%). A coluna \texttt{genre} armazena listas de r\'{o}tulos separados por v\'{i}rgula, nas quais coexistem g\^{e}neros narrativos propriamente ditos (como \textit{Comedy}, \textit{Drama} e \textit{Sci-Fi}) e classificadores demogr\'{a}ficos ou tem\'{a}ticos adotados pelo MAL (como \textit{Shounen}, \textit{Shoujo}, \textit{Seinen} e \textit{Josei}). Foram identificados 64 animes sem nenhum g\^{e}nero preenchido e 43 categorias distintas no vocabul\'{a}rio do cat\'{a}logo.
@@ -98,7 +101,8 @@ O processamento l\^{e} \texttt{animelists\_filtered.csv} em blocos de 500.000 li
 \caption{Funil de sele\c{c}\~{a}o, limpeza e integra\c{c}\~{a}o dos registros nas tr\^{e}s tabelas.}
 \label{tab:funil}
 \small
-\begin{tabular}{@{}llr@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xr@{}}
 \toprule
 \textbf{Etapa / Tabela} & \textbf{Crit\'{e}rio aplicado} & \textbf{Quantidade} \\
 \midrule
@@ -118,7 +122,7 @@ Exclus\~{o}es de integridade & Chave ausente ($-261$), anime sem g\^{e}nero ($-4
 \quad Com nota v\'{a}lida ($1$ a $10$) & Base principal de avalia\c{c}\~{a}o expl\'{i}cita & 21.631.285 \\
 \quad Conclu\'{i}dos e avaliados & Base para an\'{a}lise de sensibilidade das notas & 19.765.572 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{M\'{e}tricas por Usu\'{a}rio e Infer\^{e}ncia Estat\'{i}stica}
@@ -161,7 +165,8 @@ A amostra final compreende 114.538 usu\'{a}rios que conclu\'{i}ram coletivamente
 \centering
 \caption{Caracteriza\c{c}\~{a}o dos 114.538 usu\'{a}rios eleg\'{i}veis agrupados por g\^{e}nero autodeclarado.}
 \label{tab:resumo_usuarios}
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
 \textbf{G\^{e}nero} & \textbf{Usu\'{a}rios (\%)} & \textbf{Conclu\'{i}dos} & \textbf{Mediana} & \textbf{M\'{e}dia} & \textbf{Raz\~{a}o M\'{e}d./Med.} & \textbf{Nota Global} \\
@@ -257,7 +262,8 @@ Os casos extremos tamb\'{e}m se revelam no plano dos g\^{e}neros mais polarizado
 \centering
 \caption{Inst\^{a}ncias extremas de diverg\^{e}ncia entre usu\'{a}rias (\textit{Female}) e usu\'{a}rios (\textit{Male}) no consumo conclu\'{i}do e nas notas m\'{e}dias.}
 \label{tab:extremos}
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llrrrrr@{}}
 \toprule
 \textbf{Dimens\~{a}o} & \textbf{G\^{e}nero narrativo} & \textbf{Female} & \textbf{Male} & \textbf{Diferen\c{c}a} & \textbf{$r_{rb}$} & \textbf{$p_{\text{FDR}}$} \\
